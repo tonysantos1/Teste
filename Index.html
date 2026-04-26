@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Cérebro Online</title>
+    <style>
+        :root { --main-color: #00d4ff; --bg: #0a0b10; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        
+        #header { padding: 15px; text-align: center; background: #111; border-bottom: 2px solid var(--main-color); box-shadow: 0 0 15px var(--main-color); }
+        
+        #chat-window { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        
+        .msg { padding: 12px; border-radius: 10px; max-width: 80%; line-height: 1.4; position: relative; animation: fadeIn 0.3s; }
+        .user { align-self: flex-end; background: var(--main-color); color: black; font-weight: bold; }
+        .bot { align-self: flex-start; background: #222; border-left: 3px solid var(--main-color); }
+
+        .input-area { padding: 15px; background: #161b22; display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border-radius: 25px; border: none; outline: none; background: #0d1117; color: white; }
+        button { background: var(--main-color); border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="header">
+    <strong>🧠 CÉREBRO IA ONLINE</strong>
+</div>
+
+<div id="chat-window">
+    <div class="msg bot">Sistema carregado. Eu gravo tudo que você me diz. Como posso te ajudar hoje?</div>
+</div>
+
+<div class="input-area">
+    <input type="text" id="userInput" placeholder="Ordene ou pergunte algo..." autofocus>
+    <button onclick="processar()">ENVIAR</button>
+</div>
+
+<script>
+    const chat = document.getElementById('chat-window');
+    const input = document.getElementById('userInput');
+
+    // FUNÇÃO PARA GRAVAR TUDO (Memória Local)
+    function salvarMemoria(pergunta, resposta) {
+        let historico = JSON.parse(localStorage.getItem('memoria_ia')) || [];
+        historico.push({pergunta, resposta, data: new Date().toLocaleString()});
+        localStorage.setItem('memoria_ia', JSON.stringify(historico));
+    }
+
+    function addMsg(texto, tipo) {
+        const div = document.createElement('div');
+        div.className = `msg ${tipo}`;
+        div.innerText = texto;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function processar() {
+        const texto = input.value.trim();
+        if(!texto) return;
+
+        addMsg(texto, 'user');
+        input.value = '';
+
+        // O CÉREBRO DA IA (Lógica de Resposta)
+        let resposta = "";
+        const t = texto.toLowerCase();
+
+        if(t.includes("quem é você")) {
+            resposta = "Sou um bot com cérebro digital em HTML5. Posso gravar dados, fazer cálculos e aprender com você.";
+        } else if(t.includes("horas")) {
+            resposta = "Agora são precisamente " + new Date().toLocaleTimeString();
+        } else if(t.includes("limpar tudo")) {
+            localStorage.clear();
+            resposta = "Memória apagada com sucesso!";
+        } else if(t.includes("memória") || t.includes("gravou")) {
+            let h = JSON.parse(localStorage.getItem('memoria_ia')) || [];
+            resposta = `Eu tenho ${h.length} registros salvos na minha base de dados.`;
+        } else if(t.includes("calcular")) {
+            try {
+                let conta = t.replace("calcular", "").trim();
+                resposta = "O resultado é: " + eval(conta);
+            } catch {
+                resposta = "Não consegui calcular essa expressão.";
+            }
+        } else {
+            resposta = "Recebi sua ordem: '" + texto + "'. Estou processando e salvei isso no meu banco de dados local.";
+        }
+
+        setTimeout(() => {
+            addMsg(resposta, 'bot');
+            salvarMemoria(texto, resposta);
+        }, 600);
+    }
+
+    // Aceitar Enter
+    input.addEventListener('keypress', (e) => { if(e.key === 'Enter') processar(); });
+</script>
+
+</body>
+</html>
